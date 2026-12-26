@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menna</title>
+<meta name="claude:search" content="A romantic Arabic page with a lock screen, a Fourier epicycle drawing of a heart, a day counter, a short story, reasons, a sealed letter and a playful question. Black and pink night design.">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&family=Great+Vibes&family=STIX+Two+Text:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pink:#ff4f9a;--soft:#ffc2da;--text:#f8eef3;--line:#3a1527;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:400 17px/1.8 Tajawal,sans-serif;overflow-x:hidden}
+[hidden]{display:none!important}
+main,#lock{max-width:520px;margin:auto;padding:24px 18px;text-align:center}
+#lock{padding-top:18vh}
+h1,h2{font-family:"Reem Kufi",sans-serif;color:var(--soft);line-height:1.5}
+section{padding:44px 0;border-top:1px solid var(--line)}
+input{width:100%;padding:13px;margin:18px 0 12px;background:#000;color:var(--text);border:1px solid var(--pink);border-radius:8px;font:inherit;text-align:center}
+button{font:700 17px Tajawal,sans-serif;padding:11px 28px;border-radius:30px;border:1px solid var(--pink);background:var(--pink);color:#000;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
+.eq{direction:ltr;font:italic 16px/2.1 "STIX Two Text",serif;color:var(--soft);overflow-x:auto;white-space:nowrap;margin:12px 0}
+canvas{width:100%;aspect-ratio:1;display:block;border:1px solid var(--line);margin:14px 0}
+#log{direction:ltr;text-align:left;font:13px/1.7 monospace;color:#c98aa6;min-height:45px}
+#name{font:64px "Great Vibes",cursive;color:var(--soft);text-shadow:0 0 22px var(--pink);min-height:100px}
+#count{display:flex;direction:rtl;justify-content:center;gap:18px}
+#count b{display:block;font:700 34px "Reem Kufi";color:var(--pink);font-variant-numeric:tabular-nums}
+#reason{min-height:70px;font-size:20px;margin:10px 0}
+#letter{background:#14050d;border:1px solid var(--pink);border-radius:6px;padding:22px;margin-top:18px;text-align:right}
+#no{background:#000;color:var(--pink)}
+#no.run{position:fixed;z-index:9;transition:left .15s,top .15s}
+
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+section{border:1px solid #5a1f3d;border-radius:18px;padding:26px 18px;margin:26px 0;background:linear-gradient(160deg,#1c0712ee,#000e);box-shadow:0 8px 0 #3a0f26,0 22px 40px #ff4f9a26;transition:transform .8s,opacity .8s}
+section.off{opacity:0;transform:perspective(700px) rotateX(35deg) translateY(50px)}
+h1{text-shadow:0 1px 0 #a3305f,0 2px 0 #7a2247,0 3px 0 #521730,0 8px 18px #ff4f9a88}
+button{box-shadow:0 5px 0 #8c1f50,0 10px 20px #ff4f9a55}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #8c1f50}
+canvas#c{border-radius:18px;background:radial-gradient(#22081688,#000d 70%);box-shadow:0 0 35px #ff4f9a33}
+#letter:not([hidden]){animation:open 1s ease both;transform-origin:top}
+@keyframes open{from{opacity:0;transform:perspective(600px) rotateX(-90deg)}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="lock">
+  <h1>المكان ده بتاع واحدة بس</h1>
+  <form id="f">
+    <input id="pw" type="password" placeholder="اكتبي كلمة السر" autocomplete="off" aria-label="كلمة السر">
+    <button>افتحي</button>
+  </form>
+  <p id="msg" role="status"></p>
+</div>
+
+<main id="app" hidden>
+  <h1>مسألة محدش يعرف يحلها غيرك</h1>
+  <div class="eq">z(t) = Σ<sub>n=1</sub><sup>4</sup> ( r<sub>n</sub> e<sup>int</sup> + s<sub>n</sub> e<sup>−int</sup> ),&nbsp; t ∈ [0, 2π]<br>x(t) = 16 sin³t<br>y(t) = 13cos t − 5cos 2t − 2cos 3t − cos 4t</div>
+  <button id="solve">حلي المعادلة</button>
+  <div id="log"></div>
+  <canvas id="c" width="800" height="800" aria-label="رسم المعادلة على شكل قلب"></canvas>
+  <div id="name" dir="ltr"></div>
+
+  <div id="rest" hidden>
+    <p style="margin:14px 0"><a href="https://www.youtube.com/watch?v=EsFUSRZsKWU" target="_blank" rel="noopener" id="song" style="display:inline-block;padding:11px 28px;border-radius:30px;border:1px solid var(--pink);color:var(--soft);text-decoration:none">🎵 اسمعي أغنيتنا</a></p>
+    <button id="music" type="button" style="position:fixed;z-index:8;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:8px 16px">🔇 وقفي المزيكا</button>
+    <section>
+      <h2>سنتين مع بعض ولسه</h2>
+      <div id="count"></div>
+    </section>
+    <section>
+      <h2>حكاية عبده ومنته</h2>
+      <p>كان يا ما كان، شاب غلبان اسمه عبده. راح في يوم نشاط ثقافي، مش فاكر حتى اسمه إيه، وهناك قابل ست الحسن والجمال.</p>
+      <p>حبها أكتر ما حد حبها، وهو ساعتها يا دوب بيشوف. ولما لبس النضارة حبها من تاني. ولما عمل العملية وقلع النضارة، حبها للمرة التالتة.</p>
+      <p>حبها في كل حالاتها، بمشاكلها وعيوبها. اللي يعرف يحبها كلها، حتى حاجاتها اللي هي نفسها مش بتحبها.</p>
+      <p>عبده الغلبان ما شافش في منة حبيبته وبس، مع إنها تستاهل تتحب. ولا صاحبته وبس، مع إنها كانت خير سند. شافها بنته، اللي عشانها يعمل أي حاجة، حتى اللي ما يعرفش يعمله.</p>
+      <p>هي الوحيدة اللي يقدر يتغير عشانها.</p>
+      <p>والحكاية لسه ما خلصتش. قدام عبده مشوار يثبت فيه لمنته إنه قد المسؤولية، وإنه هيحافظ عليها، لحد اليوم اللي هيبقى يوم ميلادهم هما الاتنين، ويبدأوا حياتهم زي ما هما عايزين، سوا مهما حصل.</p>
+      <p>وفي لحظات هبلها وجنانها وجفافها العاطفي، ومهما كانت الظروف، هتفضل منة حبيبته وأغلى حد عنده.</p>
+    </section>
+    <section>
+      <h2>ليه بحبك</h2>
+      <p id="reason">دوسي وشوفي</p>
+      <button id="why">سبب كمان</button>
+    </section>
+    <section>
+      <h2>جواب ليكي</h2>
+      <button id="env" aria-expanded="false">✉️ افتحي الظرف</button>
+      <div id="letter" hidden>
+        <p>منة،</p>
+        <p>عملتلك الموقع ده عشان الكلام العادي مش مكفي. كل خط في القلب اللي فوق اترسم وأنا بفكر فيكي.</p>
+        <p>أنا عملت الموقع ده في فترة التدريب، لما ما كنتش عارف أكلمك، بس كنت بفكر فيكي كتير. وقد إيه كنتي بتوحشيني.</p>
+        <p>وقد إيه هديكي بالجزمة عشان قفلتي في وشي 🥿 مع إني كنت عايز أطمنك.</p>
+        <p>وجودك فارق معايا أكتر ما بعرف أقول.</p>
+        <p>بحبك.</p>
+      </div>
+    </section>
+    <section>
+      <h2>افتحي لما…</h2>
+      <style>details{border:1px solid var(--pink);border-radius:12px;padding:12px;margin:12px 0;text-align:right;box-shadow:0 5px 0 #3a0f26}summary{cursor:pointer;font-weight:700;text-align:center}details[open] p{animation:open .8s ease both;transform-origin:top;margin-top:8px}.coupon{display:block;width:100%;margin:14px 0;border-style:dashed}.coupon:disabled{opacity:.55}</style>
+      <details><summary>✉️ أوحشك</summary><p>وأنا كمان، غالباً أكتر. اقري حكايتنا تاني، وبعدين رني عليا.</p></details>
+      <details><summary>✉️ تزعلي مني</summary><p>حقك عليا. ازعلي براحتك، بس ما تقفليش في وشي، واديني فرصة أفهمك وأصالحك.</p></details>
+      <details><summary>✉️ تكوني متضايقة</summary><p>مش لازم تبقي قوية طول الوقت. احكيلي، أو اسكتي وأنا جنبك.</p></details>
+      <details><summary>✉️ تشكي إني بحبك</summary><p>ارجعي للقلب اللي فوق. عبده حبك من غير نضارة وبالنضارة وبعد العملية. لسه عندك شك؟</p></details>
+    </section>
+    <section>
+      <h2>كوبوناتك</h2>
+      <p>اختاري واحد، صوريه وابعتيهولي</p>
+      <button class="coupon">🎟️ خروجة على حسابي</button>
+      <button class="coupon">🎟️ صلح فوري من غير نقاش</button>
+      <button class="coupon">🎟️ مكالمة طويلة وانتي اللي تحددي تخلص إمتى</button>
+      <button class="coupon">🎟️ أكلة من إيد الشيف عبده</button>
+      <button class="coupon">🎟️ طلب مفتوح، ومش هقول لأ</button>
+    </section>
+    <section>
+      <h2>اسمعيني</h2>
+      <p id="voice">رسالة بصوتي… لسه بسجلها 🎙️</p>
+    </section>
+    <section>
+      <h2>ممكن تديني سكر؟</h2>
+      <p><button id="yes">أيوه</button> <button id="no" tabindex="-1">لأ</button></p>
+      <p id="ans" role="status"></p>
+      <div class="eq">9x − 7i &gt; 3(3x − 7u) &nbsp;⟹&nbsp; i &lt; 3u</div>
+    </section>
+  </div>
+</main>
+
+<script>
+// غيّر تاريخ البداية هنا
+const START = new Date('2024-12-26T00:00:00');
+const $ = id => document.getElementById(id);
+
+const gags = ['حاولي تاني 😏','اخص عليكي 🥲','أنا قلت كده برضك','انتي اتغيرتي من ساعة ما قفلتي في وشي','نسيتيني بالسرعة دي؟','طب فكري… بتدلعي بإيه؟','هزعل بجد المرة دي 😒'];
+let g = 0;
+$('f').onsubmit = e => {
+  e.preventDefault();
+  if ($('pw').value.trim() === 'منونتي') {
+    $('lock').hidden = true; $('app').hidden = false; draw(0);
+  } else {
+    $('msg').textContent = gags[g++ % gags.length];
+    $('pw').value = '';
+  }
+};
+
+// كل توافقية = دايرتين: [التردد، نصف القطر، اتجاه]
+const A = {1:12, 3:-4}, B = {1:13, 2:-5, 3:-2, 4:-1};
+const arms = [];
+for (let n = 1; n <= 4; n++) {
+  const a = A[n] || 0, b = B[n];
+  arms.push([n, (a+b)/2, 1], [n, (a-b)/2, -1]);
+}
+const ctx = $('c').getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let start = null, running = false, angle = 0;
+const H = t => [16*Math.sin(t)**3, 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)];
+function P(x, y, z = 0) {
+  const c = Math.cos(angle), s = Math.sin(angle), X = x*c + z*s, Z = z*c - x*s, f = 60/(60+Z);
+  return [400 + X*20*f, 380 - y*20*f];
+}
+function line(pts, color, w) {
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p));
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  angle = calm ? .35 : Math.sin(now/1600) * .7;
+  const k = start === null ? 0 : Math.min((now - start)/9000, 1), T = k*2*Math.PI;
+  ctx.clearRect(0, 0, 800, 800);
+  for (let i = -18; i <= 18; i += 4) {
+    line([P(i,-19,-14), P(i,-19,14)], '#4a1832', 1);
+    line([P(-18,-19,i*.75), P(18,-19,i*.75)], '#4a1832', 1);
+  }
+  line([P(-19,0), P(19,0)], '#80526a', 1); line([P(0,-19), P(0,17)], '#80526a', 1); line([P(0,0,-12), P(0,0,12)], '#80526a', 1);
+  if (!k) return;
+  const ts = []; for (let t = 0; t < T; t += .05) ts.push(t); ts.push(T);
+  const at = (t, d) => { const [x,y] = H(t), s = Math.sqrt(1-(d/5)**2); return P(x*s, y*s, d*1.3); };
+  for (let d = -4; d <= 4; d++) if (d) line(ts.map(t => at(t,d)), '#ff4f9a55', 1.5);
+  for (let t = 0; t < T; t += Math.PI/16) line([-4,-3,-2,-1,0,1,2,3,4].map(d => at(t,d)), '#ffc2da44', 1);
+  const beat = k === 1 && !calm ? 14*Math.abs(Math.sin(now/350)) : 0;
+  ctx.shadowColor = '#ff4f9a'; ctx.shadowBlur = 20 + beat; line(ts.map(t => at(t,0)), '#ff4f9a', 5); ctx.shadowBlur = 0;
+  if (k < 1) {
+    let x = 0, y = 0;
+    for (const [n, r, d] of arms) {
+      const nx = x + r*Math.sin(n*T), ny = y + r*d*Math.cos(n*T), ring = [];
+      for (let a = 0; a < 6.4; a += .2) ring.push(P(x + r*Math.cos(a), y + r*Math.sin(a)));
+      line(ring, '#ffc2da55', 1); line([P(x,y), P(nx,ny)], '#ffc2da', 2);
+      x = nx; y = ny;
+    }
+  } else {
+    ctx.font = '130px "Great Vibes", cursive'; ctx.textAlign = 'center';
+    for (let d = 8; d >= 0; d--) { ctx.fillStyle = d ? '#8c1f50' : '#fff0f6'; ctx.fillText('Menna', 400 + d*Math.sin(angle), 405 + d); }
+    ctx.textAlign = 'start';
+  }
+}
+function draw() { if (!running) { running = true; requestAnimationFrame(frame); } }
+
+$('solve').onclick = () => {
+  $('solve').disabled = true;
+  start = performance.now();
+  $('c').scrollIntoView({behavior:'smooth', block:'center'});
+  ['> 16 sin³t = 12 sin t − 4 sin 3t', '> Fourier decomposition: 8 vectors', '> rendering 3D surface ...', '> solution: Menna ♥'].forEach((text, i) => setTimeout(() => {
+    $('log').insertAdjacentHTML('beforeend', '<div>' + text + '</div>');
+    if (i === 3) { $('name').textContent = 'for Menna only'; $('rest').hidden = false; }
+  }, i === 3 ? 9100 : i*1200));
+};
+
+const sky = $('sky'), g2 = sky.getContext('2d');
+const dots = Array.from({length:110}, (_, i) => [Math.random(), Math.random(), Math.random(), i < 22]);
+function night(now) {
+  requestAnimationFrame(night);
+  if (sky.width !== innerWidth || sky.height !== innerHeight) { sky.width = innerWidth; sky.height = innerHeight; }
+  const w = sky.width, h = sky.height, t = calm ? 0 : now/1000;
+  g2.clearRect(0, 0, w, h);
+  const m = g2.createRadialGradient(w-70, 70, 4, w-60, 80, 36);
+  m.addColorStop(0, '#fff6fa'); m.addColorStop(1, '#d98bab');
+  g2.shadowColor = '#ffc2da'; g2.shadowBlur = 40; g2.fillStyle = m;
+  g2.beginPath(); g2.arc(w-60, 80, 34, 0, 7); g2.fill(); g2.shadowBlur = 0;
+  for (const [x, y, s, heart] of dots) {
+    g2.globalAlpha = heart ? .5 : .3 + .7*Math.abs(Math.sin(t + s*9));
+    g2.fillStyle = heart ? '#ff4f9a' : '#fff';
+    if (heart) { g2.font = 10 + s*14 + 'px serif'; g2.fillText('♥', x*w + Math.sin(t+s*7)*12, ((y - t*(.015+s*.02)) % 1 + 1) % 1 * h); }
+    else g2.fillRect(x*w, y*h, 1 + s*1.5, 1 + s*1.5);
+  }
+  g2.globalAlpha = 1;
+}
+requestAnimationFrame(night);
+
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.remove('off')), {threshold:.08});
+document.querySelectorAll('section').forEach(s => { s.classList.add('off'); io.observe(s); });
+
+function tick() {
+  let s = Math.max(0, Math.floor((Date.now() - START) / 1000));
+  const v = [[Math.floor(s/86400),'يوم'], [Math.floor(s/3600)%24,'ساعة'], [Math.floor(s/60)%60,'دقيقة'], [s%60,'ثانية']];
+  $('count').innerHTML = v.map(([n,l]) => `<div><b>${n}</b>${l}</div>`).join('');
+}
+tick(); setInterval(tick, 1000);
+
+const reasons = ['عشان ما قدرتش أحب غيرك','عشان بعتبرك بنتي','عشان كنتي ليا خير سند','عشان انتي الوحيدة اللي أقدر أتغير عشانها','عشان حبيتك بعيوبك قبل مميزاتك','عشان تستاهلي تتحبي','عشان ضحكتك بتعدل يومي','عشان بحس معاكي إني على راحتي','عشان حتى زعلك ليه طعم','عشان بتسمعيني','عشان انتي منة، ودي لوحدها كفاية'];
+let r = 0;
+$('why').onclick = () => $('reason').textContent = reasons[r++ % reasons.length];
+$('env').onclick = () => { $('letter').hidden = !$('letter').hidden; $('env').setAttribute('aria-expanded', !$('letter').hidden); };
+
+document.querySelectorAll('.coupon').forEach(b => b.onclick = () => { b.disabled = true; b.textContent = '✅ ' + b.textContent.slice(3) + ' (اتطلب)'; });
+
+// مقطوعة بيانو أصلية بستايل كلاسيكي
+let ac, timer, bar = 0, next = 0;
+const bars = [[38,[57,62,65],[77,74]],[34,[58,62,65],[74,70]],[43,[58,62,67],[79,74]],[33,[57,61,64],[76,73]],[38,[57,62,65],[74,77]],[41,[57,60,65],[81,77]],[43,[58,62,67],[79,82]],[33,[57,61,64],[81,76]]];
+function note(m, at, len, vol) {
+  [1, 2].forEach(h => {
+    const o = ac.createOscillator(), v = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = 440 * 2**((m-69)/12) * h;
+    v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(vol/h/h, at + .02); v.gain.exponentialRampToValueAtTime(.001, at + len);
+    o.connect(v).connect(ac.destination); o.start(at); o.stop(at + len);
+  });
+}
+function play() {
+  if (next > ac.currentTime + 1) return;
+  next = Math.max(next, ac.currentTime + .1);
+  const [bass, arp, mel] = bars[bar++ % bars.length];
+  note(bass, next, 3.6, .14);
+  for (let i = 0; i < 12; i++) note(arp[i % 3], next + i*.3, 1.1, .05);
+  mel.forEach((m, i) => note(m, next + i*1.8, 2.2, .09));
+  next += 3.6;
+}
+function music(on) {
+  clearInterval(timer); timer = null;
+  if (on) { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); play(); timer = setInterval(play, 250); }
+  else if (ac) ac.suspend();
+  $('music').textContent = on ? '🔇 وقفي المزيكا' : '🎹 شغلي المزيكا';
+}
+$('solve').addEventListener('click', () => music(true));
+$('music').onclick = () => music(!timer);
+$('song').addEventListener('click', () => music(false));
+
+const no = $('no');
+function flee(e) {
+  e.preventDefault();
+  if (!no.classList.contains('run')) { no.classList.add('run'); document.body.append(no); }
+  no.style.left = 10 + Math.random() * (innerWidth - no.offsetWidth - 20) + 'px';
+  no.style.top = 60 + Math.random() * (innerHeight - no.offsetHeight - 120) + 'px';
+}
+['pointerenter','pointerdown','click'].forEach(n => no.addEventListener(n, flee));
+no.addEventListener('touchstart', flee, {passive:false});
+$('yes').onclick = () => { no.hidden = true; $('ans').textContent = 'كنت عارف 😌💗 أحلى سكر'; };
+</script>
+</body>
+</html>
